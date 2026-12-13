@@ -1,9 +1,9 @@
 <script setup lang="ts">
-const appName = 'Recipe Planner'
+defineOptions({ name: 'RecipesPage' })
 </script>
 
 <template>
-  <main>
-    <h1>{{ appName }}</h1>
-  </main>
+  <h1 class="page-title">
+    Recipes
+  </h1>
 </template>

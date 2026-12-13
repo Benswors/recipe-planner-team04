@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light;
+  --color-background: #eeefeb;
+  --color-surface: #f8fff6;
+  --color-header: #fcfdfb;
+  --color-text: #1a2518;
+  --color-muted: #6e786b;
+  --color-border: #dce0d7;
+  --color-forest: #1a2116;
+  --color-olive: #57701b;
+  --color-accent: #bee378;
+  --color-accent-hover: #afd362;
+  --color-error: #b34136;
+  --color-error-surface: #fff0ed;
+  --font-body: 'Hind Vadodara', Arial, sans-serif;
+  --font-heading: 'Cormorant Garamond', Georgia, serif;
+  --page-width: 1440px;
+  --page-gutter: 40px;
+  --header-height: 82px;
+  --radius-card: 20px;
+  --radius-pill: 999px;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --page-gutter: 20px;
+    --header-height: 70px;
+  }
+}

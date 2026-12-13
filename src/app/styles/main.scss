@@ -1,6 +1,4 @@
-:root {
-  color-scheme: light;
-}
+@use './tokens';
 
 *,
 *::before,
@@ -10,6 +8,11 @@
 
 body {
   margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.6;
 }
 
 button,
@@ -17,4 +20,61 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-olive);
+  outline-offset: 5px;
+}
+
+.app-layout__main {
+  width: min(100%, var(--page-width));
+  min-height: calc(100dvh - var(--header-height));
+  margin-inline: auto;
+  padding: 48px var(--page-gutter) 72px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: clamp(44px, 5vw, 64px);
+  text-align: center;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 20;
+  padding: 8px 20px;
+  transform: translateY(-180%);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  text-decoration: none;
+
+  &:focus {
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 700px) {
+  .app-layout__main {
+    padding-block: 32px 48px;
+  }
 }
