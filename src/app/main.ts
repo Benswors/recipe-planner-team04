@@ -1,4 +1,9 @@
 import { createApp } from 'vue'
 import App from './App.vue'
+import { registerProviders } from './providers'
+import './styles/main.scss'
 
-createApp(App).mount('#app')
+const app = createApp(App)
+
+registerProviders(app)
+app.mount('#app')

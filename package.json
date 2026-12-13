@@ -11,10 +11,16 @@
     "build": "npm run type-check && vite build",
     "preview": "vite preview",
     "type-check": "vue-tsc -b --noEmit",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "check": "npm run lint && npm run build",
+    "prepare": "husky"
   },
   "dependencies": {
-    "vue": "^3.5.47"
+    "pinia": "^3.0.4",
+    "pinia-plugin-persistedstate": "^4.7.1",
+    "primevue": "^4.5.5",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -24,6 +30,8 @@
     "eslint": "^10.16.0",
     "eslint-plugin-vue": "^10.13.0",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "sass": "^1.109.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2",
