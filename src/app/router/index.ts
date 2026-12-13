@@ -1,0 +1,22 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
+
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    redirect: { name: 'recipes' },
+  },
+  {
+    path: '/recipes',
+    name: 'recipes',
+    component: () => import('@/pages/recipes').then((page) => page.RecipesPage),
+  },
+]
+
+export const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior(_to, _from, savedPosition) {
+    return savedPosition ?? { top: 0 }
+  },
+})

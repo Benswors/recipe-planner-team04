@@ -1,9 +1,7 @@
 <script setup lang="ts">
-const appName = 'Recipe Planner'
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <main>
-    <h1>{{ appName }}</h1>
-  </main>
+  <RouterView />
 </template>
