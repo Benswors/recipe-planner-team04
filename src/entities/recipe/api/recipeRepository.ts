@@ -10,10 +10,19 @@ export interface RecipeRequestOptions {
 export interface RecipeListOptions extends RecipeRequestOptions {
   limit?: number
   offset?: number
+  search?: string
+  tag?: string
+  mealType?: string
+  sortBy?: 'name' | 'rating'
+  order?: 'asc' | 'desc'
 }
 
 async function getList(options: RecipeListOptions = {}): Promise<RecipePage> {
-  const { limit = 12, offset = 0, signal } = options
+  const { limit = 12, offset = 0, signal, sortBy, order } = options
+  const search = options.search?.trim()
+  const tag = options.tag?.trim().toLowerCase()
+  const mealType = options.mealType?.trim().toLowerCase()
+  const filterLocally = Boolean(tag || mealType)
 
   if (
     !Number.isSafeInteger(limit) || limit < 0 ||
@@ -22,10 +31,31 @@ async function getList(options: RecipeListOptions = {}): Promise<RecipePage> {
     throw new RangeError('Recipe limit and offset must be non-negative integers')
   }
 
-  const data = await http.get<RecipeListDto>('/recipes', {
-    params: { limit, skip: offset },
+  const data = await http.get<RecipeListDto>(search ? '/recipes/search' : '/recipes', {
+    params: {
+      limit: filterLocally ? 0 : limit,
+      skip: filterLocally ? 0 : offset,
+      q: search || undefined,
+      sortBy,
+      order,
+    },
     signal,
   })
+
+  if (filterLocally) {
+    const recipes = data.recipes.filter((recipe) => (
+      (!tag || recipe.tags.some((value) => value.toLowerCase() === tag)) &&
+      (!mealType || recipe.mealType.some((value) => value.toLowerCase() === mealType))
+    ))
+
+    return {
+      items: (limit === 0 ? recipes.slice(offset) : recipes.slice(offset, offset + limit))
+        .map(mapRecipe),
+      total: recipes.length,
+      limit,
+      offset,
+    }
+  }
 
   return {
     items: data.recipes.map(mapRecipe),
