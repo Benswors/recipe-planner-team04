@@ -1,6 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 
+declare module 'vue-router' {
+  interface RouteMeta {
+    warnOnUnsavedChanges?: boolean
+  }
+}
+
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -24,6 +30,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/meal-plan',
     name: 'meal-plan',
+    meta: { warnOnUnsavedChanges: true },
     component: () => import('@/pages/meal-plan').then((page) => page.MealPlanPage),
   },
   {
