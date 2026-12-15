@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { RecipeList } from '@/widgets/recipe-list'
 import { RecipeSearch } from '@/features/search-recipes'
+import { SaveRecipeButton } from '@/features/save-recipe'
 import { RECIPE_PAGE_SIZE, useRecipes } from '@/entities/recipe'
 import { UiButton, UiRequestState } from '@/shared/ui'
 import { readCatalogQuery } from '../model/query'
@@ -80,7 +81,15 @@ function resetSearch() {
       <RecipeList
         v-else
         :recipes="data.items"
-      />
+      >
+        <template #overlay="{ recipe }">
+          <SaveRecipeButton
+            :recipe-id="recipe.id"
+            :recipe-name="recipe.name"
+            icon-only
+          />
+        </template>
+      </RecipeList>
     </section>
   </div>
 </template>
