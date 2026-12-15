@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RecipeList } from '@/widgets/recipe-list'
 import { RecipeSearch } from '@/features/search-recipes'
 import { RecipeFilters } from '@/features/filter-recipes'
 import type { RecipeFilterValues } from '@/features/filter-recipes'
-import { RECIPE_PAGE_SIZE, RECIPE_MEAL_TYPES, useRecipes } from '@/entities/recipe'
-import { UiButton, UiDialog, UiRequestState } from '@/shared/ui'
+import {
+  RECIPE_PAGE_SIZE,
+  RECIPE_MEAL_TYPES,
+  RECIPE_SORT_OPTIONS,
+  useRecipes,
+} from '@/entities/recipe'
+import { UiButton, UiDialog, UiPagination, UiRequestState } from '@/shared/ui'
 import { useCatalogQuery } from '../model/useCatalogQuery'
 
 import { SaveRecipeButton } from '@/features/save-recipe'
 
 defineOptions({ name: 'RecipesPage' })
 
-const { query, search, submitSearch, applyFilters, resetFilters } = useCatalogQuery()
+const { query, search, sort, submitSearch, applyFilters, resetFilters, changePage } = useCatalogQuery()
 const filtersOpen = ref(false)
 const filterValues = computed(() => ({ tag: query.value.tag, mealType: query.value.mealType }))
 const filterCount = computed(() => (
@@ -33,6 +38,20 @@ const options = computed(() => ({
   offset: (query.value.page - 1) * RECIPE_PAGE_SIZE,
 }))
 const { data, loading, error, refresh } = useRecipes(options)
+const total = ref(0)
+const resultCount = computed(() => {
+  if (!data.value) return ''
+  const { total, offset, items } = data.value
+  if (!items.length) return `${total} ${total === 1 ? 'recipe' : 'recipes'}`
+  return `Showing ${offset + 1}–${offset + items.length} of ${total} ${total === 1 ? 'recipe' : 'recipes'}`
+})
+
+watch(data, (result) => {
+  if (!result) return
+  total.value = result.total
+  const lastPage = Math.max(1, Math.ceil(result.total / RECIPE_PAGE_SIZE))
+  if (query.value.page > lastPage) changePage(lastPage, true)
+})
 const hasFilters = computed(() => Boolean(
   query.value.search || query.value.tag || query.value.mealType || query.value.page > 1,
 ))
@@ -112,6 +131,33 @@ function toggleMeal(mealType: string) {
       />
     </div>
 
+    <div class="recipe-catalog__toolbar">
+      <p
+        class="recipe-catalog__count"
+        role="status"
+      >
+        {{ resultCount }}
+      </p>
+      <div class="recipe-catalog__sort">
+        <label for="recipe-sort">Sort by</label>
+        <div class="recipe-catalog__select-wrap">
+          <select
+            id="recipe-sort"
+            v-model="sort"
+            class="recipe-catalog__select"
+          >
+            <option
+              v-for="option in RECIPE_SORT_OPTIONS"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
     <section
       class="recipe-catalog__results"
       aria-label="Recipes"
@@ -155,6 +201,14 @@ function toggleMeal(mealType: string) {
         </template>
       </RecipeList>
     </section>
+    <UiPagination
+      class="recipe-catalog__pagination"
+      :page="query.page"
+      :page-size="RECIPE_PAGE_SIZE"
+      :total="total"
+      :disabled="loading || Boolean(error)"
+      @update:page="changePage"
+    />
     <UiDialog
       v-model:open="filtersOpen"
       title="Filter recipes"
@@ -225,6 +279,58 @@ function toggleMeal(mealType: string) {
     margin-bottom: 24px;
     gap: 12px;
   }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+  }
+
+  &__count {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 16px;
+  }
+
+  &__sort {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+  }
+
+  &__select-wrap {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      right: 20px;
+      width: 8px;
+      height: 8px;
+      transform: translateY(-70%) rotate(45deg);
+      border-right: 2px solid var(--color-text);
+      border-bottom: 2px solid var(--color-text);
+      content: '';
+      pointer-events: none;
+    }
+  }
+
+  &__select {
+    min-height: 44px;
+    padding: 8px 48px 8px 18px;
+    appearance: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  &__pagination { margin-top: 40px; }
 
   &__selection-text { margin: 0; color: var(--color-muted); overflow-wrap: anywhere; }
   &__title { margin-bottom: 28px; }

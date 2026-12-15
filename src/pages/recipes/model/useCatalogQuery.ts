@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { RecipeFilterValues } from '@/features/filter-recipes'
+import type { RecipeSort } from '@/entities/recipe'
 import { readCatalogQuery } from './query'
 
 export function useCatalogQuery() {
@@ -32,6 +33,34 @@ export function useCatalogQuery() {
     applyFilters({ tag: query.value.tag, mealType: query.value.mealType })
   }
 
+  function changeSort(value: RecipeSort) {
+    cancelSearch()
+    void router.push({
+      query: {
+        ...route.query,
+        q: search.value.trim() || undefined,
+        sort: value === 'default' ? undefined : value,
+        page: undefined,
+      },
+    })
+  }
+
+  function changePage(page: number, replace = false) {
+    if (!Number.isSafeInteger(page) || page < 1) return
+    cancelSearch()
+    const nextPage = search.value.trim() === query.value.search ? page : 1
+    const location = {
+      query: {
+        ...route.query,
+        q: search.value.trim() || undefined,
+        page: nextPage === 1 ? undefined : String(nextPage),
+      },
+    }
+    void (replace ? router.replace(location) : router.push(location))
+  }
+
+  const sort = computed({ get: () => query.value.sort, set: changeSort })
+
   function resetFilters() {
     search.value = ''
     applyFilters({ tag: '', mealType: '' })
@@ -50,5 +79,5 @@ export function useCatalogQuery() {
 
   onScopeDispose(cancelSearch)
 
-  return { query, search, submitSearch, applyFilters, resetFilters }
+  return { query, search, sort, submitSearch, applyFilters, resetFilters, changePage }
 }
