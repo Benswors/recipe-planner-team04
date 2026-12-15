@@ -90,29 +90,31 @@ function submit() {
         :error="errors.recipeId"
         required
       >
-        <select
-          :id="field.inputId"
-          v-model="recipeId"
-          v-bind="recipeAttrs"
-          class="meal-plan-form__control"
-          :aria-describedby="field.describedBy"
-          :aria-invalid="field.invalid || undefined"
-          required
-        >
-          <option
-            :value="0"
-            disabled
+        <div class="meal-plan-form__select-wrap">
+          <select
+            :id="field.inputId"
+            v-model="recipeId"
+            v-bind="recipeAttrs"
+            class="meal-plan-form__control meal-plan-form__control--select"
+            :aria-describedby="field.describedBy"
+            :aria-invalid="field.invalid || undefined"
+            required
           >
-            Choose a recipe
-          </option>
-          <option
-            v-for="recipe in recipes"
-            :key="recipe.id"
-            :value="recipe.id"
-          >
-            {{ recipe.name }}
-          </option>
-        </select>
+            <option
+              :value="0"
+              disabled
+            >
+              Choose a recipe
+            </option>
+            <option
+              v-for="recipe in recipes"
+              :key="recipe.id"
+              :value="recipe.id"
+            >
+              {{ recipe.name }}
+            </option>
+          </select>
+        </div>
       </UiField>
       <div class="meal-plan-form__row">
         <UiField
@@ -139,23 +141,25 @@ function submit() {
           :error="errors.mealType"
           required
         >
-          <select
-            :id="field.inputId"
-            v-model="mealType"
-            v-bind="mealTypeAttrs"
-            class="meal-plan-form__control"
-            :aria-describedby="field.describedBy"
-            :aria-invalid="field.invalid || undefined"
-            required
-          >
-            <option
-              v-for="meal in MEAL_TYPES"
-              :key="meal.value"
-              :value="meal.value"
+          <div class="meal-plan-form__select-wrap">
+            <select
+              :id="field.inputId"
+              v-model="mealType"
+              v-bind="mealTypeAttrs"
+              class="meal-plan-form__control meal-plan-form__control--select"
+              :aria-describedby="field.describedBy"
+              :aria-invalid="field.invalid || undefined"
+              required
             >
-              {{ meal.label }}
-            </option>
-          </select>
+              <option
+                v-for="meal in MEAL_TYPES"
+                :key="meal.value"
+                :value="meal.value"
+              >
+                {{ meal.label }}
+              </option>
+            </select>
+          </div>
         </UiField>
       </div>
       <UiField
@@ -236,6 +240,23 @@ function submit() {
     gap: 16px;
   }
 
+  &__select-wrap {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      right: 20px;
+      width: 8px;
+      height: 8px;
+      transform: translateY(-70%) rotate(45deg);
+      border-right: 2px solid var(--color-text);
+      border-bottom: 2px solid var(--color-text);
+      content: '';
+      pointer-events: none;
+    }
+  }
+
   &__control {
     width: 100%;
     min-width: 0;
@@ -248,6 +269,7 @@ function submit() {
     font: inherit;
 
     &[aria-invalid='true'] { border-color: var(--color-error); }
+    &--select { appearance: none; padding-right: 48px; }
     &--note { border-radius: 16px; resize: vertical; }
 
     &:disabled {

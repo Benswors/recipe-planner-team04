@@ -106,4 +106,7 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 @media (prefers-reduced-motion: reduce) {
   .ui-button__spinner { animation: none; }
 }
+@media (max-width: 700px) {
+  .ui-button { min-height: 44px; }
+}
 </style>

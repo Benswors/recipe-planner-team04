@@ -432,12 +432,16 @@ watch(() => recipe.value?.imageUrl, () => { imageFailed.value = false })
     }
 
     &__times {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: 288px;
       gap: 12px;
     }
 
     &__time {
-      width: 88px;
-      min-height: 88px;
+      width: 100%;
+      min-height: 0;
+      aspect-ratio: 1;
     }
   }
 }
