@@ -3,11 +3,12 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useForm } from 'vee-validate'
 import { MEAL_TYPES } from '@/entities/meal-plan'
 import type { MealPlanInput } from '@/entities/meal-plan'
-import { useRecipes } from '@/entities/recipe'
-import { UiButton, UiField, UiInput, UiNotice, UiRequestState } from '@/shared/ui'
+import type { Recipe } from '@/entities/recipe'
+import { UiButton, UiField, UiInput, UiNotice } from '@/shared/ui'
 import { createMealPlanValidationSchema, createMealPlanValues } from '../model/schema'
 
 const props = withDefaults(defineProps<{
+  recipes: Recipe[]
   initialValues?: Partial<MealPlanInput>
   save: (values: MealPlanInput) => void | Promise<void>
   submitLabel?: string
@@ -21,8 +22,7 @@ const emit = defineEmits<{
 }>()
 
 const formId = 'meal-plan-' + useId()
-const { data, loading, error, refresh } = useRecipes({ limit: 0 })
-const recipes = computed(() => data.value?.items ?? [])
+const recipes = computed(() => props.recipes)
 const schema = computed(() => (
   createMealPlanValidationSchema(recipes.value.map((recipe) => recipe.id))
 ))
@@ -68,26 +68,7 @@ function submit() {
 </script>
 
 <template>
-  <UiRequestState
-    v-if="loading"
-    status="loading"
-    title="Loading recipes…"
-  />
-  <UiRequestState
-    v-else-if="error"
-    status="error"
-    title="Recipes are unavailable"
-    :description="error"
-    @retry="refresh"
-  />
-  <UiRequestState
-    v-else-if="!recipes.length"
-    status="empty"
-    title="No recipes available"
-    description="Please try again later."
-  />
   <form
-    v-else
     class="meal-plan-form"
     novalidate
     :aria-busy="isSubmitting"

@@ -2,16 +2,12 @@ import { z } from 'zod'
 import type { TypedSchema } from 'vee-validate'
 import { getMealPlanErrors, MEAL_TYPES } from '@/entities/meal-plan'
 import type { MealPlanInput, MealType } from '@/entities/meal-plan'
+import { dateKey } from '@/shared/lib'
 
 const mealTypes = MEAL_TYPES.map((meal) => meal.value) as [MealType, ...MealType[]]
 
 export function createMealPlanValues(initial: Partial<MealPlanInput> = {}): MealPlanInput {
-  const today = new Date()
-  const date = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, '0'),
-    String(today.getDate()).padStart(2, '0'),
-  ].join('-')
+  const date = dateKey(new Date())
 
   return {
     recipeId: 0,
