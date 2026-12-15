@@ -44,7 +44,7 @@ const canSubmit = computed(() => (
 watch(() => meta.value.dirty, (dirty) => {
   emit('dirty', dirty)
   if (dirty) saved.value = false
-})
+}, { flush: 'sync' })
 watch(isSubmitting, (pending) => emit('pending', pending), { flush: 'sync' })
 
 const saveForm = handleSubmit(async (values) => {

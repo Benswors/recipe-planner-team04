@@ -4,10 +4,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { MealPlanDay } from '@/widgets/meal-plan-day'
 import { MealPlanForm } from '@/features/meal-plan-form'
 import { useMealPlanStore } from '@/entities/meal-plan'
-import type { MealPlanInput, MealType } from '@/entities/meal-plan'
+import type { MealPlanEntry, MealPlanInput, MealType } from '@/entities/meal-plan'
 import { useRecipes } from '@/entities/recipe'
 import { UiButton, UiDialog, UiInput, UiNotice, UiRequestState } from '@/shared/ui'
 import { useMealPlanCalendar } from '../model/useMealPlanCalendar'
+import { useUnsavedMealChanges } from '../model/useUnsavedMealChanges'
 
 defineOptions({ name: 'MealPlanPage' })
 
@@ -21,6 +22,11 @@ const entries = computed(() => store.entries.filter((entry) => entry.date === se
 const canAdd = computed(() => !loading.value && !error.value && recipes.value.length > 0)
 const dialogOpen = ref(false)
 const pending = ref(false)
+const dirty = ref(false)
+const editingId = ref<string | null>(null)
+const removingEntry = ref<MealPlanEntry | null>(null)
+const removeOpen = ref(false)
+const removeError = ref('')
 const initialValues = ref<Partial<MealPlanInput>>({})
 const success = ref('')
 const formNotice = ref('')
@@ -31,8 +37,23 @@ const requestedRecipe = computed(() => {
   return Number.isSafeInteger(id) && id > 0 ? id : null
 })
 
+const { canLeave, confirmOpen, keepEditing, discardChanges } = useUnsavedMealChanges({
+  dirty: () => dialogOpen.value && dirty.value,
+  pending,
+  discard: resetDialog,
+})
+const formOpen = computed({
+  get: () => dialogOpen.value,
+  set: (open: boolean) => { if (!open) void closeForm() },
+})
+const removingName = computed(() => recipes.value.find((recipe) => (
+  recipe.id === removingEntry.value?.recipeId
+))?.name ?? 'this meal')
+
 function openForm(mealType?: MealType, recipeId?: number) {
   if (!canAdd.value || pending.value) return
+  editingId.value = null
+  dirty.value = false
   const available = recipeId ? recipes.value.some((recipe) => recipe.id === recipeId) : true
   formNotice.value = available ? '' : 'That recipe is unavailable. Please choose another one.'
   initialValues.value = {
@@ -43,19 +64,59 @@ function openForm(mealType?: MealType, recipeId?: number) {
   dialogOpen.value = true
 }
 
-function closeForm() {
-  if (!pending.value) dialogOpen.value = false
+function resetDialog() {
+  dialogOpen.value = false
+  dirty.value = false
+  editingId.value = null
+}
+
+async function closeForm() {
+  if (await canLeave()) resetDialog()
+}
+
+function editMeal(entry: MealPlanEntry) {
+  if (!canAdd.value || pending.value) return
+  openForm(entry.mealType, entry.recipeId)
+  editingId.value = entry.id
+  initialValues.value = {
+    ...initialValues.value,
+    date: entry.date,
+    portions: entry.portions,
+    note: entry.note,
+  }
 }
 
 function saveMeal(values: MealPlanInput) {
-  store.addEntry(values)
+  if (editingId.value) {
+    store.updateEntry(editingId.value, values)
+  } else {
+    store.addEntry(values)
+  }
 }
 
 function mealSaved(values: MealPlanInput) {
+  success.value = editingId.value ? 'Meal updated.' : 'Meal added to your plan.'
   pending.value = false
-  dialogOpen.value = false
-  success.value = 'Meal added to your plan.'
+  resetDialog()
   void selectDate(values.date)
+}
+
+function requestRemove(entry: MealPlanEntry) {
+  removingEntry.value = entry
+  removeError.value = ''
+  removeOpen.value = true
+}
+
+function removeMeal() {
+  if (!removingEntry.value) return
+  try {
+    store.removeEntry(removingEntry.value.id)
+    removingEntry.value = null
+    removeOpen.value = false
+    success.value = 'Meal removed from your plan.'
+  } catch {
+    removeError.value = 'Your meal could not be removed. Please try again.'
+  }
 }
 
 watch([requestedRecipe, canAdd, pending], ([recipeId, ready, busy]) => {
@@ -178,12 +239,14 @@ watch([requestedRecipe, canAdd, pending], ([recipeId, ready, busy]) => {
         :disabled="!canAdd"
         :recipes="recipes"
         @add="openForm"
+        @edit="editMeal"
+        @remove="requestRemove"
       />
     </section>
 
     <UiDialog
-      v-model:open="dialogOpen"
-      title="Add to meal plan"
+      v-model:open="formOpen"
+      :title="editingId ? 'Edit meal' : 'Add to meal plan'"
       :busy="pending"
     >
       <UiNotice
@@ -197,10 +260,58 @@ watch([requestedRecipe, canAdd, pending], ([recipeId, ready, busy]) => {
         :recipes="recipes"
         :initial-values="initialValues"
         :save="saveMeal"
+        :submit-label="editingId ? 'Save changes' : 'Add to meal plan'"
+        @dirty="dirty = $event"
         @pending="pending = $event"
         @saved="mealSaved"
         @cancel="closeForm"
       />
+    </UiDialog>
+    <UiDialog
+      v-model:open="removeOpen"
+      title="Remove meal?"
+    >
+      <p class="meal-plan-page__remove-description">
+        Remove {{ removingName }} from your meal plan?
+      </p>
+      <UiNotice
+        v-if="removeError"
+        :message="removeError"
+        tone="error"
+      />
+      <template #footer>
+        <UiButton
+          label="Keep meal"
+          variant="secondary"
+          @click="removeOpen = false"
+        />
+        <UiButton
+          label="Remove meal"
+          variant="danger"
+          @click="removeMeal"
+        />
+      </template>
+    </UiDialog>
+    <UiDialog
+      :open="confirmOpen"
+      title="Unsaved changes"
+      @update:open="!$event && keepEditing()"
+    >
+      <p class="meal-plan-page__remove-description">
+        Your meal has unsaved changes. Discard them or keep editing?
+      </p>
+      <template #footer>
+        <UiButton
+          label="Keep editing"
+          variant="secondary"
+          @click="keepEditing"
+        />
+        <UiButton
+          label="Discard changes"
+          variant="danger"
+          @click="discardChanges"
+        />
+      </template>
     </UiDialog>
   </div>
 </template>
@@ -260,6 +371,7 @@ watch([requestedRecipe, canAdd, pending], ([recipeId, ready, busy]) => {
   }
 
   &__date-title { margin: 0 0 24px; font-size: clamp(28px, 4vw, 36px); }
+  &__remove-description { margin: 0; }
   &__form-notice { margin-bottom: 20px; }
 }
 

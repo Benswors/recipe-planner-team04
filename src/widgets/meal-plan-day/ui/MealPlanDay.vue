@@ -7,7 +7,11 @@ import type { Recipe } from '@/entities/recipe'
 import { UiButton } from '@/shared/ui'
 
 const props = defineProps<{ entries: MealPlanEntry[], recipes: Recipe[], disabled?: boolean }>()
-const emit = defineEmits<{ add: [mealType: MealType] }>()
+const emit = defineEmits<{
+  add: [mealType: MealType]
+  edit: [entry: MealPlanEntry]
+  remove: [entry: MealPlanEntry]
+}>()
 const recipesById = computed(() => new Map(props.recipes.map((recipe) => [recipe.id, recipe])))
 const groups = computed(() => MEAL_TYPES.map((meal) => ({
   ...meal,
@@ -80,6 +84,22 @@ const groups = computed(() => MEAL_TYPES.map((meal) => ({
             >
               {{ entry.note }}
             </p>
+            <div class="meal-plan-day__actions">
+              <UiButton
+                label="Edit"
+                variant="secondary"
+                :aria-label="'Edit ' + (recipesById.get(entry.recipeId)?.name ?? 'meal')"
+                :disabled="disabled"
+                @click="emit('edit', entry)"
+              />
+              <UiButton
+                label="Remove"
+                variant="secondary"
+                :aria-label="'Remove ' + (recipesById.get(entry.recipeId)?.name ?? 'meal')"
+                :disabled="disabled"
+                @click="emit('remove', entry)"
+              />
+            </div>
           </div>
         </li>
       </ul>
@@ -116,6 +136,7 @@ const groups = computed(() => MEAL_TYPES.map((meal) => ({
   &__content { min-width: 0; overflow-wrap: anywhere; }
   &__recipe { font-family: var(--font-heading); font-size: 26px; line-height: 1.2; }
   &__portions { margin: 6px 0 0; color: var(--color-muted); font-size: 16px; }
+  &__actions { display: flex; flex-wrap: wrap; margin-top: 12px; gap: 8px; }
   &__note { margin: 8px 0 0; white-space: pre-wrap; }
 }
 
