@@ -1,4 +1,5 @@
 import { http } from '@/shared/api'
+import { normalizeRecipeMealType } from '../model/catalog'
 import type { Recipe, RecipePage } from '../model/types'
 import { mapRecipe } from './mapRecipe'
 import type { RecipeDto, RecipeListDto } from './types'
@@ -21,7 +22,9 @@ async function getList(options: RecipeListOptions = {}): Promise<RecipePage> {
   const { limit = 12, offset = 0, signal, sortBy, order } = options
   const search = options.search?.trim()
   const tag = options.tag?.trim().toLowerCase()
-  const mealType = options.mealType?.trim().toLowerCase()
+  const mealType = options.mealType
+    ? normalizeRecipeMealType(options.mealType.trim()).toLowerCase()
+    : ''
   const filterLocally = Boolean(tag || mealType)
 
   if (
@@ -45,7 +48,9 @@ async function getList(options: RecipeListOptions = {}): Promise<RecipePage> {
   if (filterLocally) {
     const recipes = data.recipes.filter((recipe) => (
       (!tag || recipe.tags.some((value) => value.toLowerCase() === tag)) &&
-      (!mealType || recipe.mealType.some((value) => value.toLowerCase() === mealType))
+      (!mealType || recipe.mealType.some((value) => (
+        normalizeRecipeMealType(value).toLowerCase() === mealType
+      )))
     ))
 
     return {

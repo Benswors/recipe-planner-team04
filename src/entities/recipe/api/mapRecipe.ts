@@ -1,3 +1,4 @@
+import { normalizeRecipeMealType } from '../model/catalog'
 import type { Recipe } from '../model/types'
 import type { RecipeDto } from './types'
 
@@ -21,7 +22,7 @@ export function mapRecipe(dto: RecipeDto): Recipe {
     difficulty: difficulties[dto.difficulty],
     cuisine: dto.cuisine,
     tags: [...dto.tags],
-    mealTypes: [...dto.mealType],
+    mealTypes: [...new Set(dto.mealType.map(normalizeRecipeMealType))],
     rating: dto.rating,
     reviewCount: dto.reviewCount,
   }

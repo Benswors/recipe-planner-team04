@@ -8,3 +8,11 @@ export const RECIPE_SORT_OPTIONS = [
 ] as const
 
 export type RecipeSort = (typeof RECIPE_SORT_OPTIONS)[number]['value']
+
+export const RECIPE_MEAL_TYPES = [
+  'Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert', 'Side Dish', 'Appetizer', 'Beverage',
+] as const
+
+export function normalizeRecipeMealType(value: string): string {
+  return value.toLowerCase() === 'snacks' ? 'Snack' : value
+}

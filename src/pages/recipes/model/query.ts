@@ -1,5 +1,10 @@
 import type { LocationQuery } from 'vue-router'
-import { RECIPE_PAGE_SIZE, RECIPE_SORT_OPTIONS } from '@/entities/recipe'
+import {
+  RECIPE_PAGE_SIZE,
+  RECIPE_SORT_OPTIONS,
+  RECIPE_MEAL_TYPES,
+  normalizeRecipeMealType,
+} from '@/entities/recipe'
 
 function readText(value: LocationQuery[string]) {
   return typeof value === 'string' ? value.trim().slice(0, 200) : ''
@@ -16,7 +21,9 @@ export function readCatalogQuery(query: LocationQuery) {
   return {
     search: readText(query.q),
     tag: readText(query.tag),
-    mealType: readText(query.mealType),
+    mealType: RECIPE_MEAL_TYPES.find((meal) => (
+      meal.toLowerCase() === normalizeRecipeMealType(readText(query.mealType)).toLowerCase()
+    )) ?? '',
     sort: sort.value,
     ...('sortBy' in sort ? { sortBy: sort.sortBy, order: sort.order } : {}),
     page: validPage ? page : 1,
