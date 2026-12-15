@@ -4,6 +4,7 @@ import type { RouteRecordRaw } from 'vue-router'
 declare module 'vue-router' {
   interface RouteMeta {
     warnOnUnsavedChanges?: boolean
+    returnToCatalog?: string
   }
 }
 
@@ -40,10 +41,28 @@ const routes: RouteRecordRaw[] = [
   },
 ]
 
+let catalogPosition: { path: string, left: number, top: number } | undefined
+
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-  scrollBehavior(_to, _from, savedPosition) {
-    return savedPosition ?? { top: 0 }
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (
+      to.name === 'recipes' && from.name === 'recipe-details' &&
+      to.fullPath === catalogPosition?.path
+    ) {
+      return { left: catalogPosition.left, top: catalogPosition.top }
+    }
+    return { top: 0 }
   },
+})
+
+router.beforeEach((to, from) => {
+  if (from.name === 'recipes' && to.name !== 'recipes') {
+    catalogPosition = { path: from.fullPath, left: window.scrollX, top: window.scrollY }
+  }
+  if (to.name === 'recipe-details') {
+    to.meta.returnToCatalog = catalogPosition?.path ?? '/recipes'
+  }
 })
