@@ -3,5 +3,10 @@ export type { RecipeListOptions, RecipeRequestOptions } from './api/recipeReposi
 export type { Recipe, RecipeDifficulty, RecipePage } from './model/types'
 export { default as RecipeCard } from './ui/RecipeCard.vue'
 export { useRecipes } from './model/useRecipes'
-export { RECIPE_PAGE_SIZE, RECIPE_SORT_OPTIONS } from './model/catalog'
+export {
+  RECIPE_PAGE_SIZE,
+  RECIPE_SORT_OPTIONS,
+  RECIPE_MEAL_TYPES,
+  normalizeRecipeMealType,
+} from './model/catalog'
 export type { RecipeSort } from './model/catalog'

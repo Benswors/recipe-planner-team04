@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
 import { UiButton, UiInput } from '@/shared/ui'
 
-const props = defineProps<{ value: string }>()
-const emit = defineEmits<{ submit: [search: string] }>()
-const search = ref(props.value)
-
-watch(() => props.value, (value) => { search.value = value })
+const emit = defineEmits<{ submit: [] }>()
+const search = defineModel<string>({ default: '' })
 </script>
 
 <template>
@@ -14,7 +10,7 @@ watch(() => props.value, (value) => { search.value = value })
     class="recipe-search"
     role="search"
     aria-label="Recipe search"
-    @submit.prevent="emit('submit', search.trim())"
+    @submit.prevent="emit('submit')"
   >
     <label
       class="recipe-search__label"
@@ -76,6 +72,8 @@ watch(() => props.value, (value) => { search.value = value })
     &:focus-visible {
       outline-color: var(--color-accent);
     }
+
+    &::-webkit-search-cancel-button { display: none; }
   }
 
   &__submit {
