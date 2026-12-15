@@ -11,3 +11,5 @@ export {
 } from './model/catalog'
 export type { RecipeSort } from './model/catalog'
 export { useRecipe } from './model/useRecipe'
+export { useSavedRecipesStore } from './model/savedRecipesStore'
+export { useSavedRecipes } from './model/useSavedRecipes'

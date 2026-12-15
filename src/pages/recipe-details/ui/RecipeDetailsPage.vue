@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { SaveRecipeButton } from '@/features/save-recipe'
 import { useRecipe } from '@/entities/recipe'
 import { UiRequestState } from '@/shared/ui'
 
@@ -129,12 +130,18 @@ watch(() => recipe.value?.imageUrl, () => { imageFailed.value = false })
               </dd>
             </div>
           </dl>
-          <RouterLink
-            class="recipe-details__plan-link"
-            :to="{ name: 'meal-plan', query: { recipeId: String(recipe.id) } }"
-          >
-            Add to meal plan
-          </RouterLink>
+          <div class="recipe-details__actions">
+            <RouterLink
+              class="recipe-details__plan-link"
+              :to="{ name: 'meal-plan', query: { recipeId: String(recipe.id) } }"
+            >
+              Add to meal plan
+            </RouterLink>
+            <SaveRecipeButton
+              :recipe-id="recipe.id"
+              :recipe-name="recipe.name"
+            />
+          </div>
         </div>
       </div>
 
@@ -327,6 +334,12 @@ watch(() => recipe.value?.imageUrl, () => { imageFailed.value = false })
 
   &__difficulty {
     text-transform: capitalize;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
   &__plan-link {

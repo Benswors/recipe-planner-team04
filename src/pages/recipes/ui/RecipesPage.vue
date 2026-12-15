@@ -8,6 +8,8 @@ import { RECIPE_PAGE_SIZE, RECIPE_MEAL_TYPES, useRecipes } from '@/entities/reci
 import { UiButton, UiDialog, UiRequestState } from '@/shared/ui'
 import { useCatalogQuery } from '../model/useCatalogQuery'
 
+import { SaveRecipeButton } from '@/features/save-recipe'
+
 defineOptions({ name: 'RecipesPage' })
 
 const { query, search, submitSearch, applyFilters, resetFilters } = useCatalogQuery()
@@ -143,7 +145,15 @@ function toggleMeal(mealType: string) {
       <RecipeList
         v-else
         :recipes="data.items"
-      />
+      >
+        <template #overlay="{ recipe }">
+          <SaveRecipeButton
+            :recipe-id="recipe.id"
+            :recipe-name="recipe.name"
+            icon-only
+          />
+        </template>
+      </RecipeList>
     </section>
     <UiDialog
       v-model:open="filtersOpen"
