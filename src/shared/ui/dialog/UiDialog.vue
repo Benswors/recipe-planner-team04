@@ -76,13 +76,17 @@ const sections = {
   }
 
   &__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-family: var(--font-heading);
     font-size: 36px;
     line-height: 1.1;
   }
 
   &__content {
+    min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 0 24px 24px;
   }
 
@@ -112,6 +116,18 @@ const sections = {
   &__close-icon {
     width: 18px;
     height: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .ui-dialog {
+    max-height: calc(100dvh - 24px);
+
+    &__mask { padding: 12px; }
+    &__header { padding: 20px 20px 12px; }
+    &__content { padding: 0 20px 20px; }
+    &__footer { padding: 0 20px 20px; }
+    &__title { font-size: 32px; }
+    &__close { width: 44px; height: 44px; }
   }
 }
 </style>

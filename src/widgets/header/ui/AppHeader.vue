@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { ref, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 const route = useRoute()
 const menuOpen = ref(false)
 const menuButton = useTemplateRef<HTMLButtonElement>('menuButton')
+const header = useTemplateRef<HTMLElement>('header')
+const mobileNavigation = useTemplateRef<HTMLElement>('mobileNavigation')
+let mobileQuery: MediaQueryList | undefined
 
 const navigation = [
   { label: 'Recipes', to: '/recipes' },
@@ -12,20 +15,67 @@ const navigation = [
   { label: 'Meal plan', to: '/meal-plan' },
 ]
 
-function closeMenu() {
+async function toggleMenu() {
+  menuOpen.value = !menuOpen.value
+  if (menuOpen.value) {
+    await nextTick()
+    mobileNavigation.value?.querySelector<HTMLAnchorElement>('a')?.focus()
+  }
+}
+
+function closeMenu(event: KeyboardEvent) {
+  if (!menuOpen.value) return
+  event.preventDefault()
+  event.stopPropagation()
   menuOpen.value = false
   menuButton.value?.focus()
 }
 
-watch(() => route.fullPath, () => {
+function closeOutside(event: PointerEvent) {
+  if (event.target instanceof Node && !header.value?.contains(event.target)) {
+    menuOpen.value = false
+  }
+}
+
+function closeOnFocusLeave(event: FocusEvent) {
+  if (event.relatedTarget instanceof Node && !header.value?.contains(event.relatedTarget)) {
+    menuOpen.value = false
+  }
+}
+
+function viewportChanged(event: MediaQueryListEvent) {
+  if (event.matches) return
+  const hadFocus = mobileNavigation.value?.contains(document.activeElement)
   menuOpen.value = false
+  if (hadFocus) header.value?.querySelector<HTMLAnchorElement>('.app-header__brand')?.focus()
+}
+
+watch(() => route.fullPath, async () => {
+  const wasOpen = menuOpen.value
+  menuOpen.value = false
+  if (wasOpen) {
+    await nextTick()
+    document.getElementById('main-content')?.focus({ preventScroll: true })
+  }
+})
+
+onMounted(() => {
+  document.addEventListener('pointerdown', closeOutside)
+  mobileQuery = window.matchMedia('(max-width: 900px)')
+  mobileQuery.addEventListener('change', viewportChanged)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', closeOutside)
+  mobileQuery?.removeEventListener('change', viewportChanged)
 })
 </script>
 
 <template>
   <header
+    ref="header"
     class="app-header"
-    @keydown.esc.stop.prevent="closeMenu"
+    @keydown.esc="closeMenu"
+    @focusout="closeOnFocusLeave"
   >
     <div class="app-header__inner">
       <button
@@ -35,7 +85,7 @@ watch(() => route.fullPath, () => {
         :aria-expanded="menuOpen"
         :aria-label="menuOpen ? 'Close navigation' : 'Open navigation'"
         aria-controls="mobile-navigation"
-        @click="menuOpen = !menuOpen"
+        @click="toggleMenu"
       >
         <svg
           viewBox="0 0 24 24"
@@ -117,8 +167,9 @@ watch(() => route.fullPath, () => {
     </div>
 
     <nav
-      v-if="menuOpen"
+      v-show="menuOpen"
       id="mobile-navigation"
+      ref="mobileNavigation"
       class="app-header__mobile-navigation"
       aria-label="Mobile navigation"
     >
@@ -229,7 +280,7 @@ watch(() => route.fullPath, () => {
 @media (max-width: 900px) {
   .app-header {
     &__inner {
-      grid-template-columns: 40px minmax(0, 1fr) 40px;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
       padding-inline: var(--page-gutter);
       gap: 8px;
     }
@@ -247,8 +298,8 @@ watch(() => route.fullPath, () => {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       padding: 8px;
       border: 0;
       background: transparent;
@@ -258,6 +309,10 @@ watch(() => route.fullPath, () => {
 
     &__plan {
       display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
       padding: 8px;
       background: transparent;
 
@@ -276,9 +331,15 @@ watch(() => route.fullPath, () => {
       display: flex;
       flex-direction: column;
       padding: 20px var(--page-gutter) 28px;
-      gap: 24px;
+      gap: 12px;
       border-bottom: 1px solid var(--color-border);
       background: var(--color-header);
+
+      .app-header__link {
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+      }
     }
   }
 }

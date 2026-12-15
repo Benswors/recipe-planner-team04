@@ -42,8 +42,11 @@ function changePage(page: number) {
       v-for="number in pages"
       :key="number"
       type="button"
-      class="ui-pagination__button"
-      :class="{ 'ui-pagination__button--current': number === currentPage }"
+      class="ui-pagination__button ui-pagination__button--page"
+      :class="{
+        'ui-pagination__button--current': number === currentPage,
+        'ui-pagination__button--near': Math.abs(number - currentPage) <= 1,
+      }"
       :aria-label="'Page ' + number"
       :aria-current="number === currentPage ? 'page' : undefined"
       :disabled="disabled"
@@ -97,5 +100,12 @@ function changePage(page: number) {
       cursor: not-allowed;
     }
   }
+}
+@media (max-width: 700px) {
+  .ui-pagination__button { min-width: 44px; height: 44px; }
+}
+
+@media (max-width: 480px) {
+  .ui-pagination__button--page:not(.ui-pagination__button--near) { display: none; }
 }
 </style>
