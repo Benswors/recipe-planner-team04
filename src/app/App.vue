@@ -14,6 +14,10 @@ import { AppHeader } from '@/widgets/header'
     class="app-layout__main"
     tabindex="-1"
   >
-    <RouterView />
+    <RouterView v-slot="{ Component }">
+      <KeepAlive include="RecipesPage">
+        <component :is="Component" />
+      </KeepAlive>
+    </RouterView>
   </main>
 </template>

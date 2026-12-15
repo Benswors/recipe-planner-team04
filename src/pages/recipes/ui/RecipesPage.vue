@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onDeactivated, ref, watch } from 'vue'
 import { RecipeList } from '@/widgets/recipe-list'
 import { RecipeSearch } from '@/features/search-recipes'
 import { RecipeFilters } from '@/features/filter-recipes'
@@ -17,7 +17,9 @@ import { SaveRecipeButton } from '@/features/save-recipe'
 
 defineOptions({ name: 'RecipesPage' })
 
-const { query, search, sort, submitSearch, applyFilters, resetFilters, changePage } = useCatalogQuery()
+const {
+  query, search, sort, isActive, submitSearch, applyFilters, resetFilters, changePage,
+} = useCatalogQuery()
 const filtersOpen = ref(false)
 const filterValues = computed(() => ({ tag: query.value.tag, mealType: query.value.mealType }))
 const filterCount = computed(() => (
@@ -46,8 +48,8 @@ const resultCount = computed(() => {
   return `Showing ${offset + 1}–${offset + items.length} of ${total} ${total === 1 ? 'recipe' : 'recipes'}`
 })
 
-watch(data, (result) => {
-  if (!result) return
+watch([data, isActive], ([result, active]) => {
+  if (!result || !active) return
   total.value = result.total
   const lastPage = Math.max(1, Math.ceil(result.total / RECIPE_PAGE_SIZE))
   if (query.value.page > lastPage) changePage(lastPage, true)
@@ -55,6 +57,8 @@ watch(data, (result) => {
 const hasFilters = computed(() => Boolean(
   query.value.search || query.value.tag || query.value.mealType || query.value.page > 1,
 ))
+
+onDeactivated(() => { filtersOpen.value = false })
 
 function filterRecipes(values: RecipeFilterValues) {
   applyFilters(values)

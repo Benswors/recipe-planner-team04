@@ -30,7 +30,7 @@ watch(() => recipe.value?.imageUrl, () => { imageFailed.value = false })
   <div class="recipe-details">
     <RouterLink
       class="recipe-details__back"
-      :to="{ name: 'recipes' }"
+      :to="route.meta.returnToCatalog ?? { name: 'recipes' }"
     >
       <span aria-hidden="true">←</span> All recipes
     </RouterLink>
