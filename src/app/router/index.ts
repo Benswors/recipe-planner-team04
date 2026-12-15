@@ -12,6 +12,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/recipes').then((page) => page.RecipesPage),
   },
   {
+    path: '/recipes/:id',
+    name: 'recipe-details',
+    component: () => import('@/pages/recipe-details').then((page) => page.RecipeDetailsPage),
+  },
+  {
     path: '/meal-plan',
     name: 'meal-plan',
     component: () => import('@/pages/meal-plan').then((page) => page.MealPlanPage),
