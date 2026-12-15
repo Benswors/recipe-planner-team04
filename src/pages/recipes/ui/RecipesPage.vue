@@ -3,10 +3,11 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { RecipeList } from '@/widgets/recipe-list'
 import { RecipeSearch } from '@/features/search-recipes'
-import { SaveRecipeButton } from '@/features/save-recipe'
 import { RECIPE_PAGE_SIZE, useRecipes } from '@/entities/recipe'
 import { UiButton, UiRequestState } from '@/shared/ui'
 import { readCatalogQuery } from '../model/query'
+
+import { SaveRecipeButton } from '@/features/save-recipe'
 
 defineOptions({ name: 'RecipesPage' })
 
